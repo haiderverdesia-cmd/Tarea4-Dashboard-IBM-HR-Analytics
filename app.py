@@ -428,30 +428,41 @@ col3.metric(
     f"{diferencia:,.2f}"
 )
 
-st.subheader("Prueba t de Welch")
+st.subheader("Comparación de ingresos entre empleados")
 
-st.write(f"Estadístico t: {estadistico_t:.4f}")
-st.write(f"Valor p: {valor_p:.4e}")
+# Los resultados de Welch se calculan internamente.
+# No se muestran el estadístico t ni el valor p.
+if pd.isna(valor_p):
+    st.warning("No fue posible completar la comparación de ingresos.")
 
-if valor_p < 0.05:
+elif valor_p < 0.05:
+    if diferencia > 0:
+        mensaje = (
+            "Los empleados que permanecieron en la empresa "
+            "registraron ingresos promedio superiores a los "
+            "empleados que abandonaron la organización."
+        )
+    else:
+        mensaje = (
+            "Los empleados que abandonaron la empresa "
+            "registraron ingresos promedio superiores a los "
+            "empleados que permanecieron en la organización."
+        )
 
-    st.success("""
-    Existe evidencia estadística de una diferencia
-    entre los ingresos promedio de los empleados
-    que permanecieron y quienes abandonaron
-    la organización.
-
-    Esto no demuestra que los ingresos sean
-    la causa directa de la rotación laboral.
-    """)
+    st.success(
+        mensaje + "\n\n"
+        "El análisis indica que esta diferencia difícilmente "
+        "se explica solo por el azar. Sin embargo, esto no "
+        "demuestra que los ingresos sean la causa directa "
+        "de la rotación laboral."
+    )
 
 else:
-
-    st.info("""
-    No existe evidencia estadística suficiente
-    para afirmar que los ingresos promedio
-    de ambos grupos sean diferentes.
-    """)
+    st.info(
+        "Los datos no aportan evidencia suficiente para "
+        "confirmar una diferencia entre los ingresos promedio "
+        "de ambos grupos."
+    )
 
 st.subheader("Correlación entre experiencia e ingresos")
 
